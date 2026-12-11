@@ -2,6 +2,27 @@ import { stages } from "../intake/catalog.js";
 import { assertThat, choose, number } from "../intake/guards.js";
 import { totals as financialTotals } from "./financial.js";
 import { classifySignal } from "../intake/triage.js";
+import { pointTodoItems } from "./recurrence.js";
+import { pointName } from "./points.js";
+
+function recurrenceSummary(all) {
+  const links = all.map((row) => row.recurrence).filter(Boolean),
+    followUpTodos = pointTodoItems(all, 0).filter((row) => row.kind === "followup").length;
+  return {
+    links: links.length,
+    // 只有时间形态为“验收后复发”且经调查确认 verdict=recurrence 才计入已核实复发。
+    verifiedRecurrence: links.filter(
+      (link) => link.kind === "post-verify" && link.verdict === "recurrence",
+    ).length,
+    cycleContinuation: links.filter(
+      (link) => link.kind === "cycle-late" && link.verdict === "same-cycle",
+    ).length,
+    pending: links.filter((link) => link.status === "pending").length,
+    refuted: links.filter((link) => link.status === "refuted").length,
+    followUpDecisions: all.reduce((sum, row) => sum + (row.followUps?.length ?? 0), 0),
+    followUpPending: followUpTodos,
+  };
+}
 
 export function dashboard(state) {
   const all = Object.values(state.cases),
@@ -16,6 +37,7 @@ export function dashboard(state) {
     minute: state.minute,
     total: all.length,
     byStage,
+    recurrence: recurrenceSummary(all),
     dual: {
       administrative: substantiated.reduce((sum, row) => sum + (row.fine?.amount ?? 0), 0),
       rescue: substantiated.reduce((sum, row) => sum + (row.rescue?.amount ?? 0), 0),
@@ -35,11 +57,24 @@ export function dashboard(state) {
       label: all.flatMap((row) => classifySignal(row)).find((tag) => tag.id === id).label,
       count: all.filter((row) => classifySignal(row).some((tag) => tag.id === id)).length,
     })),
-    points: [...new Set(all.map((row) => row.point))].map((point) => ({
-      point,
-      count: all.filter((row) => row.point === point).length,
-      open: all.filter((row) => row.point === point && row.stage !== "closed").length,
-    })),
+    points: [...new Set(all.map((row) => row.point))].map((point) => {
+      const rows = all.filter((row) => row.point === point),
+        todos = pointTodoItems(rows, state.minute),
+        links = rows.map((row) => row.recurrence).filter(Boolean);
+      return {
+        point,
+        name: pointName(point),
+        count: rows.length,
+        open: rows.filter((row) => row.stage !== "closed").length,
+        todoCount: todos.length,
+        todoLabels: todos.map((row) => row.text),
+        recurrence: {
+          verified: links.filter((link) => link.kind === "post-verify" && link.verdict === "recurrence").length,
+          pending: links.filter((link) => link.status === "pending").length,
+          cycle: links.filter((link) => link.kind === "cycle-late" && link.verdict === "same-cycle").length,
+        },
+      };
+    }),
   };
 }
 export function published(state, id) {

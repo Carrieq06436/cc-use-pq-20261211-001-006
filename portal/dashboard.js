@@ -1,10 +1,14 @@
-import { button, el, link, metrics, panel, status, table, minute } from "./ui.js";
+import { button, el, link, metrics, panel, status, table, minute, select, field } from "./ui.js";
 import { get, query } from "./api.js";
 
 function summary(data) {
   return panel(
     metrics([
       ["线索案卷", data.total],
+      ["已核实复发", data.recurrence.verifiedRecurrence],
+      ["待确认相似关联", data.recurrence.pending],
+      ["原周期延续", data.recurrence.cycleContinuation],
+      ["随访待判定", data.recurrence.followUpPending],
       ["行政处理合计", data.dual.administrative],
       ["救援费用核定", data.dual.rescue],
       ["已回收", data.recovery.received],
@@ -18,9 +22,16 @@ function summary(data) {
       data.byStage.map((row) => [row.name, row.count]),
     ),
     table(
-      "合成风险点",
-      ["点位", "案卷", "未闭环"],
-      data.points.map((row) => [row.point, row.count, row.open]),
+      "合成风险点 · 先读当前待办",
+      ["点位", "名称", "案卷", "未闭环", "点位当前待办", "复发（已核实/待确认/周期延续）"],
+      data.points.map((row) => [
+        row.point,
+        row.name,
+        row.count,
+        row.open,
+        row.todoLabels.length ? row.todoLabels.join("；") : "无待办",
+        row.recurrence.verified + " / " + row.recurrence.pending + " / " + row.recurrence.cycle,
+      ]),
     ),
   );
 }
@@ -96,10 +107,40 @@ export async function show(root, signal) {
       reconcileButton.disabled = false;
     }
   });
+
+  // 点位时间线为按需模块：冷开总览只加载首屏入口与总览块，点击后才读取所选点位。
+  const presetPoint = new URLSearchParams(location.search).get("point");
+  const pointSelect = select(
+    "overviewPoint",
+    data.points.map((row) => [row.point, row.point + " · " + row.name]),
+  );
+  if (presetPoint && data.points.some((row) => row.point === presetPoint)) pointSelect.value = presetPoint;
+  const timelineButton = button("展开同一点位处置时间线");
+  const timelineHost = el("div");
+  timelineButton.addEventListener("click", async () => {
+    timelineButton.disabled = true;
+    try {
+      const { openPointTimeline } = await import("./point-timeline.js");
+      await openPointTimeline(timelineHost, pointSelect.value, data.points, signal);
+      timelineButton.hidden = true;
+    } catch (error) {
+      if (!signal.aborted) timelineHost.replaceChildren(status(error.message, true));
+    } finally {
+      timelineButton.disabled = false;
+    }
+  });
+
   main.replaceChildren(
     el("h1", {}, "运营总览"),
     el("p", { class: "muted" }, "第 " + data.revision + " 版 · " + minute(data.minute)),
     summary(data),
+    panel(
+      el("h2", {}, "点位复发关联与处置时间线"),
+      el("p", { class: "muted" }, "先在上方点位表读取当前待办；展开后只按需读取所选点位的时间线、关联核查与随访判定。"),
+      field("选择点位", pointSelect),
+      el("div", { class: "toolbar" }, timelineButton),
+      timelineHost,
+    ),
     panel(reconcileButton, reconcileArea),
     panel(searchButton, searchArea),
     panel(trend, chart),

@@ -3,6 +3,7 @@ export const fresh = () => ({
   minute: 480,
   nextCase: 1,
   nextEvidence: 1,
+  nextLink: 0,
   cases: {},
   events: [],
   published: {},

@@ -1,0 +1,111 @@
+{
+  "group": "cycle-late",
+  "order": "发现 08:40(520) 早于验收 09:05(545)；登记 10:10(610) 晚于验收",
+  "finalState": {
+    "c0003Stage": "investigating",
+    "linkKind": "cycle-late",
+    "linkStatus": "confirmed",
+    "verdict": "same-cycle",
+    "dashboardRecurrence": {
+      "links": 1,
+      "verifiedRecurrence": 0,
+      "cycleContinuation": 1,
+      "pending": 0,
+      "refuted": 0,
+      "followUpDecisions": 1,
+      "followUpPending": 0
+    },
+    "pointATodos": [
+      "C0003 调查中，等待调查结论"
+    ],
+    "c0001FollowUps": 1,
+    "actionEvents": [
+      "observe",
+      "reviewLink",
+      "investigate"
+    ]
+  },
+  "budget": {
+    "limitBytes": 15360,
+    "coldFirstScreenScriptBytes": 11465,
+    "coldFirstScreenKiB": 11.2,
+    "coldScriptRows": [
+      {
+        "path": "/js/case-a99ad04c.js",
+        "bytes": 3891,
+        "wire": 4191
+      },
+      {
+        "path": "/js/dashboard-8115359d.js",
+        "bytes": 5882,
+        "wire": 6182
+      },
+      {
+        "path": "/js/api-96cdb150.js",
+        "bytes": 1692,
+        "wire": 1992
+      }
+    ],
+    "coldApiBytes": 1507,
+    "coldApiRows": [
+      {
+        "path": "/api/dashboard",
+        "bytes": 1507
+      }
+    ]
+  },
+  "timelineExpand": {
+    "scriptBytes": 13949,
+    "scriptRows": [
+      {
+        "path": "/js/point-timeline-08913004.js",
+        "bytes": 7797,
+        "wire": 8097
+      },
+      {
+        "path": "/js/relation-e92d7b6f.js",
+        "bytes": 6152,
+        "wire": 6452
+      }
+    ],
+    "apiBytes": 4951,
+    "apiRows": [
+      {
+        "path": "/api/point",
+        "bytes": 4951
+      }
+    ]
+  },
+  "pointRequests": [
+    "point?point=M-A",
+    "point?point=M-B",
+    "point?point=M-A",
+    "point?point=M-A"
+  ],
+  "actionPostCount": 3,
+  "handlingSession": {
+    "scripts": 36613,
+    "api": 27204,
+    "apiRequests": 15,
+    "ms": 493,
+    "longTasks": 0,
+    "cls": 0.0613740242852105
+  },
+  "overviewSession": {
+    "scripts": 25414,
+    "api": 17875,
+    "apiRequests": 6,
+    "ms": 328,
+    "longTasks": 0,
+    "cls": 0.057291666666666664
+  },
+  "mobile": {
+    "firstScreenScriptBytes": 11465,
+    "kiB": 11.2,
+    "coldOverflow": false,
+    "expandOverflow": false,
+    "expandScriptBytes": 13949,
+    "ms": 606
+  },
+  "pageErrors": []
+}

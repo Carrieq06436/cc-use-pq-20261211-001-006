@@ -1,0 +1,261 @@
+{
+  "generatedAt": "2026-12-11T02:22:00.435Z",
+  "chromium": "141.0.7390.37",
+  "requirement": "冷开总览首屏脚本正文 ≤ 15 KiB；同点位时间线按需展开；其它点位历史按需读取；两组顺序实测办理状态与资源开销",
+  "groups": {
+    "cycle-late": {
+      "group": "cycle-late",
+      "order": "发现 08:40(520) 早于验收 09:05(545)；登记 10:10(610) 晚于验收",
+      "finalState": {
+        "c0003Stage": "investigating",
+        "linkKind": "cycle-late",
+        "linkStatus": "confirmed",
+        "verdict": "same-cycle",
+        "dashboardRecurrence": {
+          "links": 1,
+          "verifiedRecurrence": 0,
+          "cycleContinuation": 1,
+          "pending": 0,
+          "refuted": 0,
+          "followUpDecisions": 1,
+          "followUpPending": 0
+        },
+        "pointATodos": [
+          "C0003 调查中，等待调查结论"
+        ],
+        "c0001FollowUps": 1,
+        "actionEvents": [
+          "observe",
+          "reviewLink",
+          "investigate"
+        ]
+      },
+      "budget": {
+        "limitBytes": 15360,
+        "coldFirstScreenScriptBytes": 11465,
+        "coldFirstScreenKiB": 11.2,
+        "coldScriptRows": [
+          {
+            "path": "/js/case-a99ad04c.js",
+            "bytes": 3891,
+            "wire": 4191
+          },
+          {
+            "path": "/js/dashboard-8115359d.js",
+            "bytes": 5882,
+            "wire": 6182
+          },
+          {
+            "path": "/js/api-96cdb150.js",
+            "bytes": 1692,
+            "wire": 1992
+          }
+        ],
+        "coldApiBytes": 1507,
+        "coldApiRows": [
+          {
+            "path": "/api/dashboard",
+            "bytes": 1507
+          }
+        ]
+      },
+      "timelineExpand": {
+        "scriptBytes": 13949,
+        "scriptRows": [
+          {
+            "path": "/js/point-timeline-08913004.js",
+            "bytes": 7797,
+            "wire": 8097
+          },
+          {
+            "path": "/js/relation-e92d7b6f.js",
+            "bytes": 6152,
+            "wire": 6452
+          }
+        ],
+        "apiBytes": 4951,
+        "apiRows": [
+          {
+            "path": "/api/point",
+            "bytes": 4951
+          }
+        ]
+      },
+      "pointRequests": [
+        "point?point=M-A",
+        "point?point=M-B",
+        "point?point=M-A",
+        "point?point=M-A"
+      ],
+      "actionPostCount": 3,
+      "handlingSession": {
+        "scripts": 36613,
+        "api": 27204,
+        "apiRequests": 15,
+        "ms": 493,
+        "longTasks": 0,
+        "cls": 0.0613740242852105
+      },
+      "overviewSession": {
+        "scripts": 25414,
+        "api": 17875,
+        "apiRequests": 6,
+        "ms": 328,
+        "longTasks": 0,
+        "cls": 0.057291666666666664
+      },
+      "mobile": {
+        "firstScreenScriptBytes": 11465,
+        "kiB": 11.2,
+        "coldOverflow": false,
+        "expandOverflow": false,
+        "expandScriptBytes": 13949,
+        "ms": 606
+      },
+      "pageErrors": []
+    },
+    "post-verify": {
+      "group": "post-verify",
+      "order": "发现 10:50(650) 晚于验收 09:05(545)；登记 11:00(660)",
+      "finalState": {
+        "c0003Stage": "closed",
+        "linkKind": "post-verify",
+        "linkStatus": "confirmed",
+        "verdict": "recurrence",
+        "dashboardRecurrence": {
+          "links": 1,
+          "verifiedRecurrence": 1,
+          "cycleContinuation": 0,
+          "pending": 0,
+          "refuted": 0,
+          "followUpDecisions": 1,
+          "followUpPending": 0
+        },
+        "pointATodos": [],
+        "c0001FollowUps": 1,
+        "actionEvents": [
+          "observe",
+          "reviewLink",
+          "assess",
+          "fine",
+          "cost",
+          "recommend",
+          "remedy",
+          "verify",
+          "close"
+        ]
+      },
+      "budget": {
+        "limitBytes": 15360,
+        "coldFirstScreenScriptBytes": 11465,
+        "coldFirstScreenKiB": 11.2,
+        "coldScriptRows": [
+          {
+            "path": "/js/case-a99ad04c.js",
+            "bytes": 3891,
+            "wire": 4191
+          },
+          {
+            "path": "/js/dashboard-8115359d.js",
+            "bytes": 5882,
+            "wire": 6182
+          },
+          {
+            "path": "/js/api-96cdb150.js",
+            "bytes": 1692,
+            "wire": 1992
+          }
+        ],
+        "coldApiBytes": 1551,
+        "coldApiRows": [
+          {
+            "path": "/api/dashboard",
+            "bytes": 1551
+          }
+        ]
+      },
+      "timelineExpand": {
+        "scriptBytes": 13949,
+        "scriptRows": [
+          {
+            "path": "/js/point-timeline-08913004.js",
+            "bytes": 7797,
+            "wire": 8097
+          },
+          {
+            "path": "/js/relation-e92d7b6f.js",
+            "bytes": 6152,
+            "wire": 6452
+          }
+        ],
+        "apiBytes": 5312,
+        "apiRows": [
+          {
+            "path": "/api/point",
+            "bytes": 5312
+          }
+        ]
+      },
+      "pointRequests": [
+        "point?point=M-A",
+        "point?point=M-B",
+        "point?point=M-A",
+        "point?point=M-A"
+      ],
+      "actionPostCount": 9,
+      "handlingSession": {
+        "scripts": 86428,
+        "api": 99596,
+        "apiRequests": 44,
+        "ms": 1382,
+        "longTasks": 0,
+        "cls": 0.058795572916666664
+      },
+      "overviewSession": {
+        "scripts": 25414,
+        "api": 19177,
+        "apiRequests": 6,
+        "ms": 340,
+        "longTasks": 0,
+        "cls": 0.057291666666666664
+      },
+      "mobile": null,
+      "pageErrors": []
+    }
+  },
+  "timelineAssociation": {
+    "result": "timeline-association-ok",
+    "navAndExpandScriptsBytes": 25414,
+    "steps": [
+      {
+        "title": "点位页冷开并展开 M-A 时间线",
+        "scriptsBytes": 25414,
+        "apiBytes": 3392,
+        "overflow": false
+      },
+      {
+        "title": "在点位时间线为 C0003 补建到 C0001 的关联",
+        "scriptsBytes": 0,
+        "apiBytes": 4535,
+        "overflow": false
+      },
+      {
+        "title": "在点位时间线直接核查关联为原周期同一问题",
+        "scriptsBytes": 0,
+        "apiBytes": 4926,
+        "overflow": false
+      }
+    ],
+    "errors": []
+  },
+  "comparison": {
+    "cycleLateFirstScreenKiB": 11.2,
+    "postVerifyFirstScreenKiB": 11.2,
+    "cycleLateExpandScriptBytes": 13949,
+    "postVerifyExpandScriptBytes": 13949,
+    "cycleLateHandlingApiBytes": 27204,
+    "postVerifyHandlingApiBytes": 99596,
+    "cycleLateActionPosts": 3,
+    "postVerifyActionPosts": 9
+  }
+}

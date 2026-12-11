@@ -1,0 +1,108 @@
+{
+  "group": "post-verify",
+  "order": "发现 10:50(650) 晚于验收 09:05(545)；登记 11:00(660)",
+  "finalState": {
+    "c0003Stage": "closed",
+    "linkKind": "post-verify",
+    "linkStatus": "confirmed",
+    "verdict": "recurrence",
+    "dashboardRecurrence": {
+      "links": 1,
+      "verifiedRecurrence": 1,
+      "cycleContinuation": 0,
+      "pending": 0,
+      "refuted": 0,
+      "followUpDecisions": 1,
+      "followUpPending": 0
+    },
+    "pointATodos": [],
+    "c0001FollowUps": 1,
+    "actionEvents": [
+      "observe",
+      "reviewLink",
+      "assess",
+      "fine",
+      "cost",
+      "recommend",
+      "remedy",
+      "verify",
+      "close"
+    ]
+  },
+  "budget": {
+    "limitBytes": 15360,
+    "coldFirstScreenScriptBytes": 11465,
+    "coldFirstScreenKiB": 11.2,
+    "coldScriptRows": [
+      {
+        "path": "/js/case-a99ad04c.js",
+        "bytes": 3891,
+        "wire": 4191
+      },
+      {
+        "path": "/js/dashboard-8115359d.js",
+        "bytes": 5882,
+        "wire": 6182
+      },
+      {
+        "path": "/js/api-96cdb150.js",
+        "bytes": 1692,
+        "wire": 1992
+      }
+    ],
+    "coldApiBytes": 1551,
+    "coldApiRows": [
+      {
+        "path": "/api/dashboard",
+        "bytes": 1551
+      }
+    ]
+  },
+  "timelineExpand": {
+    "scriptBytes": 13949,
+    "scriptRows": [
+      {
+        "path": "/js/point-timeline-08913004.js",
+        "bytes": 7797,
+        "wire": 8097
+      },
+      {
+        "path": "/js/relation-e92d7b6f.js",
+        "bytes": 6152,
+        "wire": 6452
+      }
+    ],
+    "apiBytes": 5312,
+    "apiRows": [
+      {
+        "path": "/api/point",
+        "bytes": 5312
+      }
+    ]
+  },
+  "pointRequests": [
+    "point?point=M-A",
+    "point?point=M-B",
+    "point?point=M-A",
+    "point?point=M-A"
+  ],
+  "actionPostCount": 9,
+  "handlingSession": {
+    "scripts": 86428,
+    "api": 99596,
+    "apiRequests": 44,
+    "ms": 1382,
+    "longTasks": 0,
+    "cls": 0.058795572916666664
+  },
+  "overviewSession": {
+    "scripts": 25414,
+    "api": 19177,
+    "apiRequests": 6,
+    "ms": 340,
+    "longTasks": 0,
+    "cls": 0.057291666666666664
+  },
+  "mobile": null,
+  "pageErrors": []
+}

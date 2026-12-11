@@ -1,6 +1,7 @@
 import { seal } from "../intake/evidence.js";
 import { departments, stages } from "../intake/catalog.js";
 import { totals } from "./financial.js";
+import { classifyRelation } from "./recurrence.js";
 
 function recordCheck(record) {
   const issues = [];
@@ -13,9 +14,43 @@ function recordCheck(record) {
   if (record.assessment?.outcome === "substantiated" && (!record.fine || !record.rescue)) issues.push("属实案卷缺少双项责任核定");
   return { id: record.id, ok: issues.length === 0, issues };
 }
+function relationChecks(state) {
+  const found = [];
+  for (const record of Object.values(state.cases)) {
+    const link = record.recurrence;
+    if (!link) continue;
+    const tag = record.id + " 复发关联";
+    const issues = [];
+    const predecessor = state.cases[link.predecessorId];
+    if (!predecessor) {
+      found.push({ id: record.id, issues: [tag + "指向不存在的原案卷"] });
+      continue;
+    }
+    if (predecessor.point !== record.point) issues.push(tag + "与原案卷不在同一风险点");
+    const fact = classifyRelation(record, predecessor);
+    if (fact.kind !== link.kind || fact.verifiedMinute !== link.verifiedMinute)
+      issues.push(tag + "分类与时点事实不符，可能被改写");
+    if (link.status !== "pending" && !link.review) issues.push(tag + "已核查但缺少调查结论");
+    for (const followUp of record.followUps ?? []) {
+      if (followUp.linkId) {
+        const owner = Object.values(state.cases).find((row) => row.recurrence?.linkId === followUp.linkId);
+        if (!owner || owner.recurrence.predecessorId !== record.id)
+          issues.push("随访记录 " + followUp.id + " 指向了不匹配的关联");
+      }
+    }
+    if (issues.length) found.push({ id: record.id, issues });
+  }
+  return found;
+}
 export function integrity(state) {
   const records = Object.values(state.cases).map(recordCheck),
     events = [];
+  for (const relation of relationChecks(state)) {
+    const existing = records.find((row) => row.id === relation.id);
+    if (existing) existing.issues.push(...relation.issues);
+    else records.push({ id: relation.id, ok: false, issues: relation.issues });
+  }
+  for (const row of records) row.ok = row.issues.length === 0;
   for (let index = 0; index < state.events.length; index++) {
     const event = state.events[index];
     if (event.sequence !== index + 1) events.push({ sequence: event.sequence, issue: "事件版次不连续" });

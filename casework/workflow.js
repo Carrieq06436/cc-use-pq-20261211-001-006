@@ -5,6 +5,7 @@ import { clone } from "./state.js";
 import { freeze } from "./report.js";
 import { postReceipt } from "./financial.js";
 import { sourceReview } from "../intake/triage.js";
+import { attachRelation, linkVerdictAllowed } from "./recurrence.js";
 
 function actor(state, raw, capability) {
   const person = choose(departments, raw.actor, "办理部门");
@@ -41,9 +42,13 @@ function observation(state, raw) {
     rescue: null,
     remedy: null,
     review: null,
+    recurrence: null,
+    followUps: [],
   };
   record.evidenceSeal = seal(record);
   state.cases[id] = record;
+  if (typeof raw.linkTo === "string" && raw.linkTo.trim())
+    attachRelation(state, record, raw.linkTo.trim(), raw.minute);
   return record;
 }
 function addEvidence(state, raw) {
@@ -196,6 +201,57 @@ function close(state, raw) {
   record.stage = "closed";
   return record;
 }
+function associateLink(state, raw) {
+  actor(state, raw, "link");
+  const record = getCase(state, raw.id);
+  attachRelation(state, record, text(raw.linkTo, "原案卷编号", 40), raw.minute);
+  return record;
+}
+function reviewLink(state, raw) {
+  const item = actor(state, raw, "review-link"),
+    record = getCase(state, raw.id);
+  const link = record.recurrence;
+  assertThat(link, "relation", "此案尚未建立复发关联", 404);
+  assertThat(link.status === "pending", "relation", "该关联已经核查并记录结论，不能重复覆盖", 409);
+  assertThat(
+    typeof raw.verdict === "string" && linkVerdictAllowed(link.kind, raw.verdict),
+    "verdict",
+    "核查结论必须与发现、登记和验收时点的事实相符",
+  );
+  const summary = text(raw.summary, "关联核查说明", 300);
+  link.verdict = raw.verdict;
+  link.status = raw.verdict === "recurrence" || raw.verdict === "same-cycle" ? "confirmed" : "refuted";
+  link.review = { department: item.name, minute: raw.minute, summary };
+  return record;
+}
+function followUp(state, raw) {
+  const item = actor(state, raw, "followup"),
+    record = getCase(state, raw.id);
+  record.followUps ??= [];
+  const needed = raw.needed === true;
+  const note = text(raw.note, "随访判定说明", 300);
+  let linkId = null;
+  if (typeof raw.linkId === "string" && raw.linkId.trim()) {
+    linkId = text(raw.linkId, "关联编号", 40);
+    const owner = Object.values(state.cases).find((row) => row.recurrence?.linkId === linkId);
+    assertThat(
+      owner && owner.recurrence.predecessorId === record.id,
+      "relation",
+      "随访判定必须指向该原周期下的复发关联",
+      404,
+    );
+  }
+  const sequence = record.followUps.length + 1;
+  record.followUps.push({
+    id: "FU-" + record.id + "-" + sequence,
+    linkId,
+    needed,
+    note,
+    department: item.name,
+    minute: raw.minute,
+  });
+  return record;
+}
 function publish(state, raw) {
   actor(state, raw, "publish");
   const report = freeze(state, raw);
@@ -220,6 +276,9 @@ const handlers = {
   tick,
   collectFine,
   collectRescue,
+  associate: associateLink,
+  reviewLink,
+  followUp,
 };
 export function apply(before, raw) {
   assertThat(raw.revision === before.revision, "stale", "案卷状态已更新，请刷新", 409, { revision: before.revision });
@@ -240,6 +299,8 @@ export function apply(before, raw) {
     evidenceIds: record.evidence?.map((file) => file.id) ?? [],
     published: record.published?.name ?? null,
     receipt: record.receipt ?? null,
+    linkId: record.recurrence?.linkId ?? null,
+    relation: record.recurrence?.kind ?? null,
   });
   return {
     state,

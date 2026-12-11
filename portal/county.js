@@ -1,5 +1,13 @@
 import { button, el, field, form, input, metrics, panel, status, table, minute } from "./ui.js";
 import { get, submitter } from "./api.js";
+import {
+  relationBadge,
+  statusBadge,
+  relationFacts,
+  reviewLinkForm,
+  reviewedLinkBlock,
+  associateForm,
+} from "./relation.js";
 
 function chooseEvidence(record) {
   const wrap = el("fieldset");
@@ -14,8 +22,23 @@ function chooseEvidence(record) {
   }
   return wrap;
 }
-function work(record, revision, now, send) {
+function relationWork(record, revision, now, send, candidates) {
+  if (record.recurrence) {
+    const link = record.recurrence;
+    return panel(
+      el("h3", {}, "复发关联 · " + link.linkId + " "),
+      el("p", { class: "rel-head" }, relationBadge(link), " ", statusBadge(link.status), " ", link.kindLabel),
+      relationFacts(link),
+      el("p", { class: "muted rel-basis" }, link.basis),
+      reviewLinkForm(record, revision, now, send),
+      reviewedLinkBlock(record),
+    );
+  }
+  return associateForm(candidates ?? [], record, revision, now, send, "county");
+}
+function work(record, revision, now, send, candidates) {
   const actions = [];
+  const relation = relationWork(record, revision, now, send, candidates);
   if (["signal", "investigating"].includes(record.stage))
     actions.push(
       form(
@@ -162,6 +185,7 @@ function work(record, revision, now, send) {
     el("p", {}, record.summary),
     record.assessment &&
       el("p", {}, "调查：" + record.assessment.outcome + " · " + record.assessment.summary),
+    relation,
     ...actions,
   );
 }
@@ -188,17 +212,20 @@ export async function show(root, signal) {
       ]),
       table(
         "联办案卷",
-        ["案号", "风险点", "阶段", "调查结果", "行政处理", "救援核算", "操作"],
+        ["案号", "风险点", "复发关联", "阶段", "调查结果", "行政处理", "救援核算", "操作"],
         cases.cases.map((row) => {
           const open = button("办理 " + row.id);
           open.addEventListener("click", async () => {
             const full = await get("case?id=" + row.id, { signal });
             if (!signal.aborted)
-              content.append(work(full, cases.revision, cases.minute, sender.send));
+              content.append(work(full, cases.revision, cases.minute, sender.send, cases.cases));
           });
           return [
             row.id,
             row.point,
+            row.recurrence
+              ? el("span", { class: "rel-cell" }, relationBadge(row.recurrence), " ", statusBadge(row.recurrence.status))
+              : "—",
             row.status,
             row.assessment?.outcome ?? "—",
             row.fine?.status ?? "待核",

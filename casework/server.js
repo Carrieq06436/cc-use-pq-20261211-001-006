@@ -10,6 +10,7 @@ import { dashboard, exportDashboard, published, trend } from "./report.js";
 import { integrity, stageMovement } from "./integrity.js";
 import { search } from "./search.js";
 import { reconcile } from "./reconciliation.js";
+import { pointView } from "./points.js";
 
 function send(res, value, status = 200, type = "application/json", headers = {}) {
   res.writeHead(status, {
@@ -96,6 +97,7 @@ export function createApp(webRoot, dbPath = ":memory:") {
         });
       if (path === "/api/events") return send(res, { revision: state.revision, events: state.events });
       if (path === "/api/case") return send(res, detail(state, p.get("id")));
+      if (path === "/api/point") return send(res, pointView(state, p.get("point") ?? ""));
       if (path === "/api/evidence")
         return send(
           res,

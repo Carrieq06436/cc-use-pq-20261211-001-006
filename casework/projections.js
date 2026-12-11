@@ -24,6 +24,10 @@ function summary(record) {
     rescue: record.rescue ? { ...record.rescue, receipts: [...record.rescue.receipts] } : null,
     remedy: record.remedy ? { ...record.remedy, progress: [...record.remedy.progress] } : null,
     review: record.review ? { ...record.review } : null,
+    recurrence: record.recurrence
+      ? { ...record.recurrence, review: record.recurrence.review ? { ...record.recurrence.review } : null }
+      : null,
+    followUps: (record.followUps ?? []).map((row) => ({ ...row })),
   };
 }
 export function list(state) {
